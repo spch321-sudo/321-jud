@@ -82,3 +82,7 @@
 - `index.html` 繁體中文　`sc.html` 简体中文　`en.html` English（World English Bible）
 - 頁首「EN」／「中」一鍵切換；「我的」頁也有語言卡。App 會記住上一次選的語言。
 - Tap “EN” / “中” in the header to switch; the app remembers your last choice.
+
+
+## 日韓印尼宿霧四語版（ml1222，2026-12-22）
+新增 `ja.html`、`ko.html`、`id.html`、`ceb.html`：講義全文由助手團隊自繁體版翻譯；經文層取自互動聖經各語言經文檔（日文口語訳、韓文개역한글、印尼文 AYT〔CC BY-NC，限非商業並標示出處〕、宿霧文 ULB／Ang Pulong sa Dios〔CC BY-SA〕）；介面文字（約 2,400 句）載入時依對照表換字，帶變數的句子與小智回答仍為英文；朗讀改用各語言 Azure 語音。頁首語言鈕改為下拉選單（繁／简／EN／日／한／ID／CEB）。尚待母語者審閱、真機朗讀測試。

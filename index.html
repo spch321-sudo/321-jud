@@ -4,7 +4,7 @@
 <script>/* xc321-native：裝置語音，中文優先曉辰 */(function(){try{var ss=window.speechSynthesis;if(!ss||ss.__xc)return;var sp=ss.speak.bind(ss);ss.__xc=1;ss.speak=function(u){try{if(u&&!u.voice&&/^zh/i.test(u.lang||'')){var vs=ss.getVoices()||[];for(var i=0;i<vs.length;i++){if(/曉辰|晓辰|Xiaochen/i.test(vs[i].name||'')){u.voice=vs[i];u.lang=vs[i].lang||u.lang;break;}}}}catch(e){}return sp(u);};}catch(e){}})();</script>
 
 <meta charset="utf-8">
-<script>(function(){try{var k='r321.jud.lang',p=localStorage.getItem(k);if((p==='en'||p==='sc')&&!/[?&]tc\b/.test(location.search)){location.replace((p==='en'?'en':'sc')+'.html'+(/[?&]join=/.test(location.search)?location.search:'')+location.hash);return;}localStorage.setItem(k,'tc');}catch(e){}})();</script>
+<script>(function(){try{var k='r321.jud.lang',p=localStorage.getItem(k);if(/^(en|sc|ja|ko|id|ceb)$/.test(p||'')&&!/[?&]tc\b/.test(location.search)){location.replace(p+'.html'+(/[?&]join=/.test(location.search)?location.search:'')+location.hash);return;}localStorage.setItem(k,'tc');}catch(e){}})();</script>
 <script>try{if(!localStorage.getItem('r321.jud.v1')){var _o=localStorage.getItem('r321.v1');if(_o){var _j=JSON.parse(_o);if(_j&&(+_j.last||1)<=1)localStorage.setItem('r321.jud.v1',_o);}}}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
 <meta name="theme-color" content="#1F4D3D">
@@ -5824,11 +5824,14 @@ S.xz = S.xz || [];                    // 小智收藏                    // 畫�
 const LANGS = [
   { k:'tc', label:'繁體中文', sub:'和合本',              file:'index.html' },
   { k:'sc', label:'简体中文', sub:'和合本',              file:'sc.html'    },
-  { k:'en', label:'English',  sub:'World English Bible', file:'en.html'    },
+  { k:'en', label:'English',  sub:'World English Bible', file:'en.html'    },  { k:'ja', label:'日本語', sub:'口語訳', file:'ja.html' },
+  { k:'ko', label:'한국어', sub:'개역한글', file:'ko.html' },
+  { k:'id', label:'Bahasa Indonesia', sub:'AYT', file:'id.html' },
+  { k:'ceb', label:'Cebuano', sub:'ULB / Ang Pulong sa Dios', file:'ceb.html' },
 ];
 const LANG_NOW = 'tc';
 function goLang(k){
-  const F = {tc:'index.html', sc:'sc.html', en:'en.html'}; const f = F[k]; if (!f) return;
+  const F = {tc:'index.html', sc:'sc.html', en:'en.html', ja:'ja.html', ko:'ko.html', id:'id.html', ceb:'ceb.html'}; const f = F[k]; if (!f) return;
   try { localStorage.setItem('r321.jud.lang', k); } catch(e){}
   location.href = f + location.hash;
 }
@@ -7735,13 +7738,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 (function () {
   if (window.__tri321) return; window.__tri321 = 1;
   var path = location.pathname, file = (path.split('/').pop() || 'index.html');
-  var PAGE = /^en\.html$/i.test(file) ? 'en' : (/^sc\.html$/i.test(file) ? 'sc' : 'tc');
+  var _m = /^(en|sc|ja|ko|id|ceb)\.html$/i.exec(file); var PAGE = _m ? _m[1].toLowerCase() : 'tc';
   var GL = typeof window.goLang === 'function' && typeof window.LANG_NOW !== 'undefined' || (typeof goLang === 'function' && typeof LANG_NOW !== 'undefined');
   var INPLACE = !GL && typeof window.toggleSC === 'function' && PAGE === 'tc';
   var base = path.replace(/[^\/]*$/, '');
   function isSC() { if (GL) return false; try { return !!(S && S.set && S.set.sc); } catch (e) { return false; } }
-  function cur() { return PAGE === 'en' ? 'en' : (PAGE === 'sc' ? 'sc' : (isSC() ? 'sc' : 'tc')); }
+  function cur() { if (/^(ja|ko|id|ceb)$/.test(PAGE)) return PAGE; return PAGE === 'en' ? 'en' : (PAGE === 'sc' ? 'sc' : (isSC() ? 'sc' : 'tc')); }
   var has = GL ? { tc: true, sc: true, en: true } : { tc: true, sc: INPLACE, en: PAGE === 'en' };
+  has.ja = PAGE === 'ja'; has.ko = PAGE === 'ko'; has.id = PAGE === 'id'; has.ceb = PAGE === 'ceb';
   /* 從別的語言跳回來：index.html?lang=sc / tc */
   try {
     var q = new URLSearchParams(location.search).get('lang');
@@ -7753,7 +7757,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   function go(k) {
     if (k === cur()) return;
     if (GL) { try { goLang(k); } catch (e) {} return; }
-    if (k === 'en') { location.href = base + 'en.html'; return; }
+    if (k === 'en' || /^(ja|ko|id|ceb)$/.test(k)) { try { localStorage.setItem('r321.jud.lang', k); } catch (e) {} location.href = base + k + '.html'; return; }
     if (INPLACE && PAGE === 'tc') { try { toggleSC(); } catch (e) {} paint(); return; }
     if (k === 'sc' && has.scFile) { location.href = base + 'sc.html'; return; }
     location.href = base + 'index.html?lang=' + k;
@@ -7762,15 +7766,30 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   st.textContent = '.tri321{display:inline-flex;flex:none;border:1px solid rgba(127,127,127,.35);border-radius:999px;overflow:hidden;height:30px;margin:0 2px}' +
     '.tri321 button{border:0;background:transparent;color:inherit;font:600 13px/30px system-ui,-apple-system,"PingFang TC",sans-serif;padding:0 9px;min-width:30px;cursor:pointer}' +
     '.tri321 button.on{background:rgba(127,127,127,.28);font-weight:800}' +
+    '.tri321.col button:not(.on){display:none}.tri321.col button.on::after{content:" \u25be";font-size:10px}' +
+    '#tri-menu{position:fixed;top:54px;right:8px;z-index:300;background:var(--card,#fff);color:var(--ink,#222);border:1px solid rgba(127,127,127,.35);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;min-width:170px}' +
+    '#tri-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;font:600 15px/1.2 system-ui,sans-serif;padding:11px 14px;border-radius:8px;cursor:pointer}#tri-menu button:active{background:rgba(127,127,127,.2)}' +
     '.tri321 button[hidden]{display:none}#lang.tri-hide,#enGo,#zhGo{display:none!important}';
   document.head.appendChild(st);
   var box = document.createElement('div'); box.className = 'tri321'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Language');
-  [['tc', '繁'], ['sc', '简'], ['en', 'EN']].forEach(function (x) {
+  [['tc', '繁'], ['sc', '简'], ['en', 'EN'], ['ja', '日'], ['ko', '한'], ['id', 'ID'], ['ceb', 'CEB']].forEach(function (x) {
     var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-k', x[0]); b.innerHTML = '<span>' + x[1] + '</span>';
-    b.onclick = function () { go(x[0]); }; box.appendChild(b);
+    b.onclick = function () { if (box.classList.contains('col') && b.classList.contains('on')) menu(); else go(x[0]); }; box.appendChild(b);
   });
+  var NM = { tc: '繁體中文', sc: '简体中文', en: 'English', ja: '日本語', ko: '한국어', id: 'Bahasa Indonesia', ceb: 'Cebuano' };
+  function menu() {
+    var o = document.getElementById('tri-menu'); if (o) { o.remove(); return; }
+    var m = document.createElement('div'); m.id = 'tri-menu';
+    ['tc', 'sc', 'en', 'ja', 'ko', 'id', 'ceb'].forEach(function (k) {
+      if (!(has[k] || k === cur())) return;
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = NM[k] + (k === cur() ? '  ✓' : '');
+      b.onclick = function () { m.remove(); go(k); }; m.appendChild(b);
+    });
+    document.body.appendChild(m);
+    setTimeout(function () { document.addEventListener('click', function () { if (m.parentNode) m.remove(); }, { once: true }); }, 0);
+  }
   function paint() {
-    var c = cur();
+    var c = cur(); var nv = 0; for (var kk in has) if (has[kk]) nv++; box.classList.toggle('col', nv > 3);
     Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) {
       var k = b.getAttribute('data-k'); b.classList.toggle('on', k === c); b.hidden = !(has[k] || k === c);
     });
@@ -7790,9 +7809,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     fetch(base + f, { method: 'HEAD', cache: 'no-store' }).then(function (r) { if (r.ok) { has[k] = true; if (flag) has[flag] = true; paint(); } }).catch(function () {});
   }
   if (PAGE !== 'en') probe('en.html', 'en');
+  ['ja','ko','id','ceb'].forEach(function (k) { if (PAGE !== k) probe(k + '.html', k); });
   if (PAGE !== 'tc') { has.tc = true; }
   if (!INPLACE) probe('sc.html', 'sc', 'scFile');
-  if (PAGE === 'en') { has.sc = true; }   /* 中文版可在 index.html 內切到简体 */
+  if (PAGE !== 'tc' && PAGE !== 'sc') { has.sc = true; }   /* 中文版可在 index.html 內切到简体 */
   /* 原本的繁简按鈕被按到（例如全螢幕模式）時，同步標示 */
   if (typeof window.toggleSC === 'function') {
     var t0 = window.toggleSC;
