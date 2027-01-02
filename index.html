@@ -471,7 +471,8 @@ html[data-dark="1"] .xzm.user{color:#0E1412}
 }
 
 /* ── 語音選擇 ── */
-.vrow{display:flex;gap:8px}
+.vrow{display:flex;gap:8px;flex-wrap:wrap}
+.vrow .vpill{min-width:calc(50% - 4px)}
 .vpill{
   flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);
   border-radius:13px;padding:11px 6px;font:inherit;cursor:pointer;text-align:center;
@@ -9410,8 +9411,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 })();
 </script>
 <script src="chat321.js?v=ch1225"></script>
-<script src="assess321.js?v=zf0102"></script>
-<script src="mem321.js?v=zf0102"></script>
+<script src="assess321.js?v=r30102"></script>
+<script src="mem321.js?v=r30102"></script>
 <script src="bgm321.js?v=bg1221h-sp1222"></script>
 <script id="RATE321">/* sp1222：語速改在手機端調整（playbackRate）；設定裡一改就立刻套到播放中的元素 */
 function ttsRateSyncAll(){
